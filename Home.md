@@ -1,4 +1,31 @@
-### 后端反代设置，使用nginx
+
+### 安装
+
+```bash
+git clone --depth 1 https://github.com/leaint/bili-ui.git
+cd bili-ui
+
+```
+
+打开`package.json`文件，把`"cypress": "^9.5.2",`这一行删掉，否则可能要花很长时间下载一个上百MB的Electron程序。
+
+```bash
+npm ci
+npm run build
+
+sudo mkdir /usr/share/nginx/html/bili/
+sudo cp -r dist/* /usr/share/nginx/html/bili/
+
+```
+
+之后在`/etc/hosts`文件中添加一个条目。把`your_domain_name`替换为一个不存在的域名，例如：`bili.example.com`。
+
+```
+127.0.0.2 your_domain_name
+```
+
+
+### 后端反代设置，使用nginx实现
 
 #### Home页设置
 
@@ -8,9 +35,26 @@ Video API prefix：`http://127.0.0.1:8001/`
 
 #### nginx配置文件
 
-把下面的内容加入到nginx的配置文件中。
+把下面的内容加入到nginx的配置文件中的`http`区块内。
 
 ```
+    server {
+        # 网页服务地址
+        listen       127.0.0.2:80;
+        # 若在手机上使用，可使用这个地址
+        #listen      127.0.0.1:1080;
+
+        location / {
+          root   /usr/share/nginx/html/bili;
+          index  index.html;
+          try_files $uri $uri/ /index.html;
+        }
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+          root   /usr/share/nginx/html;
+        }
+    }
+
     server {
         # API prefix
         listen 127.0.0.1:8001;
@@ -70,4 +114,13 @@ Video API prefix：`http://127.0.0.1:8001/`
         }
     }
 
+```
+
+### 最后
+
+完成上面的操作后，重启nginx，在浏览器中打开`http://your_domain_name`就可以看到这个网站了。如果在手机上使用，则打开`http://localhost:1080`。
+
+```bash
+# 重启nginx
+systemctl restart nginx
 ```
