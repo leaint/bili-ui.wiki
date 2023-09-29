@@ -72,7 +72,7 @@ Video API prefix：`/proxy/http://`
             proxy_set_header X-Referer '';
             proxy_set_header X-Origin '';
             proxy_buffering off;
-            proxy_http_version 1.1;
+            #proxy_http_version 1.1;
             proxy_set_header Connection '';
 
             proxy_hide_header 'Access-Control-Allow-Headers';
